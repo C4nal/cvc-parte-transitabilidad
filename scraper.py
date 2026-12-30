@@ -61,7 +61,7 @@ I24_TOKEN = os.environ.get("I24_TOKEN", "").strip()
 # Rutas priorizadas por cercania a Caleta Olivia: se muestra 1 tramo de cada
 # una (en este orden), despues el 2do de cada una, y asi. Editable.
 PRIORIDAD_RUTAS = ["3", "12", "14", "43", "81", "281", "17", "40", "288"]
-MAX_TRAMOS_POR_RUTA = 3      # variedad: como maximo N tramos por ruta
+MAX_TRAMOS_POR_RUTA = 8      # variedad: como maximo N tramos por ruta
 OCULTAR_SIN_DATOS = True     # ocultar tramos "Sin datos. Consultar..."
 ESTADOS_SIEMPRE = {"CORTADO", "RESTRINGIDO"}
 MAX_FILAS = 18
@@ -103,11 +103,77 @@ ESTADO_WORDS = ("HABILITADA", "RESTRINGIDA", "CORTE TOTAL")
 DIAG_I24 = []   # diagnostico de los titulares (se muestra en el Summary)
 AVISOS_INFO = {"max_id": 0}  # id mas nuevo visto en la ultima recoleccion
 _CACHE_API_AGVP = None
-
+PALABRAS_CIRCULACION = (
+    "habilitada",
+    "restringida",
+    "corte total",
+    "cortada",
+    "transitable",
+    "intransitable",
+)
 
 # ============================================================
 # Utilidades
 # ============================================================
+def _es_circulacion(texto):
+    n = norm(texto)
+    return any(p in n for p in PALABRAS_CIRCULACION)
+
+
+def _normalizar_calzada(raw):
+    s = limpiar(raw).strip(" ,;.-")
+    if not s or _es_circulacion(s):
+        return ""
+    s = re.sub(r"\s*-\s*", "-", s)
+    partes = [p.capitalize() for p in s.split("-") if p]
+    return "-".join(partes)
+
+
+def _extraer_calzada(obs_txt):
+    """Extrae el estado de la calzada (ej. 'Bueno-Regular') desde observaciones,
+    sin tomar palabras de circulacion."""
+    txt = limpiar(obs_txt)
+    if not txt:
+        return "-"
+
+    for m in re.finditer(r"\bcalzada\b\s*[:\-]?\s*([^·.\n;]+)", txt, flags=re.I):
+        candidato = limpiar(m.group(1)).strip(" ,;-")
+        if not candidato:
+            continue
+        if _es_circulacion(candidato):
+            m_sub = re.search(
+                r"\b(muy\s+buen[oa]|buen[oa](?:\s*[-–]\s*regular)?|regular(?:\s*[-–]\s*(?:buen[oa]|mal[oa]))?|mal[oa](?:\s*[-–]\s*regular)?)\b",
+                candidato,
+                flags=re.I,
+            )
+            if m_sub:
+                norm_c = _normalizar_calzada(m_sub.group(1))
+                if norm_c:
+                    return norm_c
+            continue
+
+        corto = re.split(
+            r"\s*,\s*|\s+y\s+(?=[a-zA-ZÁ-ú]+\s+[a-zA-ZÁ-ú]+)",
+            candidato,
+            maxsplit=1,
+        )[0]
+        if len(corto.split()) <= 4:
+            norm_c = _normalizar_calzada(corto)
+            if norm_c:
+                return norm_c
+
+    m_escala = re.search(
+        r"\b(muy\s+buen[oa]|buen[oa](?:\s*[-–]\s*regular)?|regular(?:\s*[-–]\s*(?:buen[oa]|mal[oa]))?|mal[oa](?:\s*[-–]\s*regular)?)\b",
+        txt,
+        flags=re.I,
+    )
+    if m_escala:
+        norm_c = _normalizar_calzada(m_escala.group(1))
+        if norm_c:
+            return norm_c
+
+    return "-"
+    
 def norm(s):
     s = (s or "").strip()
     s = unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode("ascii")
@@ -275,6 +341,7 @@ def _cargar_datos_api_agvp():
         estado_raw = limpiar(t.get("estado") or t.get("estado_nombre") or "Sin Datos")
         obs_txt = _unir_observaciones_api(t)
         estado_mapeado = mapear_estado(estado_raw, obs_txt)
+        calzada_extraida = _extraer_calzada(obs_txt)
 
         por_tipo[tipo_item].append({
             "ruta": _formatear_ruta_corta(ruta_raw, tipo_item),
@@ -282,7 +349,7 @@ def _cargar_datos_api_agvp():
             "tipo": tipo_item,
             "tramo": tramo_raw,
             "estado": estado_mapeado,
-            "calzada": "-",
+            "calzada": calzada_extraida,
             "observaciones": obs_txt,
         })
 
@@ -331,9 +398,27 @@ def _pulir_obs(f):
     """Saca de observaciones el estado de calzada repetido y prolija el texto."""
     obs = f.get("observaciones", "") or ""
     c = (f.get("calzada") or "").strip()
+
+    if not c or c == "-":
+        c = _extraer_calzada(obs)
+        if c != "-":
+            f["calzada"] = c
+
     if c and c != "-":
-        pat = re.escape(c).replace(r"\-", r"\s*-\s*")
-        obs = re.sub(pat, " ", obs, flags=re.I)
+        variantes = {
+            c,
+            c.replace("-", " - "),
+            c.replace("-", " "),
+            c.lower(),
+            c.lower().replace("-", " - "),
+            c.lower().replace("-", " "),
+        }
+        for v in variantes:
+            pat = r"\bcalzada\b\s*[:\-]?\s*" + re.escape(v) + r"\b"
+            obs = re.sub(pat, " ", obs, flags=re.I)
+
+    obs = re.sub(r"(\s*·\s*){2,}", " · ", obs)
+    obs = re.sub(r"^\s*·\s*|\s*·\s*$", "", obs)
     obs = limpiar(obs).strip(" ./")
     f["observaciones"] = (obs + ".") if obs else "Sin novedades."
     return f
