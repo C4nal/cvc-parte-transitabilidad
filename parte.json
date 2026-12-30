@@ -1,5 +1,5 @@
 {
-  "actualizado": "30/12/2026 17:52",
+  "actualizado": "30/12/2026 19:43",
   "fecha_parte_nacional": "29/12 07:27",
   "fecha_parte_provincial": "29/12 07:27",
   "fuente_nacional": "api",
@@ -26,8 +26,8 @@
       "tipo": "Provincial",
       "tramo": "Emp. RN N°288 - Emp. RP N°4 (Cóndor Clif)",
       "estado": "PRECAUCION",
-      "calzada": "-",
-      "observaciones": "Calzada con cortes y desvíos · Animales Sueltos · Equipos y personas trabajando · (212.00 km)."
+      "calzada": "Con cortes y desvíos",
+      "observaciones": "Animales Sueltos · Equipos y personas trabajando · (212.00 km)."
     },
     {
       "ruta": "RN 40",
@@ -42,8 +42,8 @@
       "tipo": "Nacional",
       "tramo": "Emp. RN N°3 - Ea. La Julia",
       "estado": "PRECAUCION",
-      "calzada": "-",
-      "observaciones": "Calzada deformada · Animales Sueltos · (73.60 km)."
+      "calzada": "Deformada",
+      "observaciones": "Animales Sueltos · (73.60 km)."
     },
     {
       "ruta": "RN 40",
@@ -66,8 +66,8 @@
       "tipo": "Nacional",
       "tramo": "Emp. RP N°25 - El Salado",
       "estado": "PRECAUCION",
-      "calzada": "-",
-      "observaciones": "Calzada deformada · Animales Sueltos · Banquina inestable · (68.60 km)."
+      "calzada": "Deformada",
+      "observaciones": "Animales Sueltos · Banquina inestable · (68.60 km)."
     },
     {
       "ruta": "RP 43",
@@ -90,16 +90,16 @@
       "tipo": "Nacional",
       "tramo": "Ea. La Julia - Laguna Grande",
       "estado": "PRECAUCION",
-      "calzada": "-",
-      "observaciones": "Calzada con huellones · Animales Sueltos · Vientos leves · (46.00 km)."
+      "calzada": "Con huellones",
+      "observaciones": "Animales Sueltos · Vientos leves · (46.00 km)."
     },
     {
       "ruta": "RN 3",
       "tipo": "Nacional",
       "tramo": "Emp. RP N°9 - Emp. RP N° 57 (Pje.Lemarchad)",
       "estado": "PRECAUCION",
-      "calzada": "-",
-      "observaciones": "Calzada deformada · Animales Sueltos · Banquina inestable · (56.50 km)."
+      "calzada": "Deformada",
+      "observaciones": "Animales Sueltos · Banquina inestable · (56.50 km)."
     },
     {
       "ruta": "RN 40",
@@ -114,8 +114,40 @@
       "tipo": "Nacional",
       "tramo": "Laguna Grande - Tres Lagos (Emp. RN Nº40)",
       "estado": "PRECAUCION",
+      "calzada": "Con huellones",
+      "observaciones": "Animales Sueltos · Guardaganado en mal estado · Vientos leves · (98.90 km)."
+    },
+    {
+      "ruta": "RN 3",
+      "tipo": "Nacional",
+      "tramo": "Emp. RP N47 (El Salado) - Gran bajo de San Julián",
+      "estado": "PRECAUCION",
+      "calzada": "Deformada",
+      "observaciones": "Animales Sueltos · Banquina inestable · (116.00 km)."
+    },
+    {
+      "ruta": "RP 43",
+      "tipo": "Provincial",
+      "tramo": "Los Antiguos - Perito Moreno",
+      "estado": "PRECAUCION",
       "calzada": "-",
-      "observaciones": "Calzada con huellones · Animales Sueltos · Guardaganado en mal estado · Vientos leves · (98.90 km)."
+      "observaciones": "Animales Sueltos · Banquina inestable · Vientos leves · (59.10 km)."
+    },
+    {
+      "ruta": "RN 40",
+      "tipo": "Nacional",
+      "tramo": "Bella Vista - Emp. RN.Nº3 (Güer Aike -Comisaria)",
+      "estado": "PRECAUCION",
+      "calzada": "-",
+      "observaciones": "Baches · Sin observaciones · (80.60 km)."
+    },
+    {
+      "ruta": "RN 288",
+      "tipo": "Nacional",
+      "tramo": "Pto. Santa Cruz - Emp. RN N°3",
+      "estado": "PRECAUCION",
+      "calzada": "Deformada",
+      "observaciones": "Animales Sueltos · (27.40 km)."
     }
   ],
   "avisos": [
