@@ -684,7 +684,7 @@ const SEG_PAUSA_SCROLL = 1.5;   // pausa quieta antes y despues de deslizar
         <td class="type">${escapeHtml(r.tipo)}</td>
         <td class="tramo-col"><div class="obs-viewport"><span class="slide">${escapeHtml(r.tramo)}</span></div></td>
         <td><span class="chip ${chip}">${escapeHtml(r.estado)}</span></td>
-        <td class="surface">${escapeHtml(r.calzada === "sin datos" ? "-" : r.calzada)}</td>
+        <td class="surface">${escapeHtml((!r.calzada || r.calzada === "-" || r.calzada.toLowerCase() === "sin datos") ? "sin datos" : r.calzada)}</td>
         <td class="obs"><div class="obs-viewport"><span class="slide">${escapeHtml(r.observaciones)}</span></div></td>
       </tr>`;
   }
